@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Câmera Transmissora</title>
+    <script src="https://unpkg.com/peerjs@1.4.7/dist/peerjs.min.js"></script>
+    <style>
+        body { 
+            background-color: #222; 
+            color: white; 
+            font-family: Arial, sans-serif;
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            justify-content: center; 
+            height: 100vh; margin: 0; padding: 10px;
+        }
+        input { 
+            padding: 10px; 
+            font-size: 16px; 
+            border-radius: 5px; 
+            border: none; 
+            margin-bottom: 10px; 
+            width: 80%;
+            text-align: center;
+        }
+        button { 
+            padding: 15px 30px; 
+            font-size: 18px; 
+            background-color: #28a745; 
+            color: white; 
+            border: none; 
+            border-radius: 50px; 
+            width: 80%;
+            cursor: pointer;
+        }
+        video { 
+            width: 50%; 
+            margin-top: 20px; 
+            opacity: 0.5; /* Visualização pequena pra saber que está filmando */
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <h3>Conectar ao PC</h3>
+    <input type="text" id="pc-id" placeholder="Digite o ID que aparece no PC">
+    <button onclick="conectar()">📷 Iniciar Transmissão</button>
+    
+    <video id="local-video" autoplay playsinline muted></video>
+
+    <script>
+        const peer = new Peer(); 
+
+        async function conectar() {
+            const pcId = document.getElementById('pc-id').value;
+            if (!pcId) return alert("Digite o ID do computador!");
+
+            try {
+                // 1. Pega a câmera do celular
+                const stream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { facingMode: "environment" }, // Câmera traseira
+                    audio: true // Se quiser áudio também
+                });
+
+                // Mostra um preview no celular
+                document.getElementById('local-video').srcObject = stream;
+
+                // 2. Liga para o computador enviando o vídeo (stream)
+                const call = peer.call(pcId, stream);
+                
+                alert("Conectando ao PC...");
+
+            } catch (err) {
+                alert("Erro ao acessar câmera: " + err);
+            }
+        }
+    </script>
+</body>
+</html>
