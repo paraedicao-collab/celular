@@ -7,74 +7,79 @@
     <script src="https://unpkg.com/peerjs@1.4.7/dist/peerjs.min.js"></script>
     <style>
         body { 
-            background-color: #222; 
-            color: white; 
-            font-family: Arial, sans-serif;
-            display: flex; 
-            flex-direction: column; 
-            align-items: center; 
-            justify-content: center; 
-            height: 100vh; margin: 0; padding: 10px;
+            background-color: #222; color: white; 
+            font-family: sans-serif;
+            display: flex; flex-direction: column; 
+            align-items: center; padding: 20px;
         }
+        h2 { margin-bottom: 10px; }
         input { 
-            padding: 10px; 
-            font-size: 16px; 
-            border-radius: 5px; 
-            border: none; 
-            margin-bottom: 10px; 
-            width: 80%;
-            text-align: center;
+            padding: 15px; font-size: 20px; text-align: center;
+            border-radius: 8px; border: none; margin-bottom: 15px; 
+            width: 80%; letter-spacing: 1px; font-weight: bold;
         }
         button { 
-            padding: 15px 30px; 
-            font-size: 18px; 
-            background-color: #28a745; 
-            color: white; 
-            border: none; 
-            border-radius: 50px; 
-            width: 80%;
-            cursor: pointer;
+            padding: 15px 30px; font-size: 18px; 
+            background-color: #28a745; color: white; 
+            border: none; border-radius: 50px; width: 90%;
+            cursor: pointer; transition: 0.2s;
         }
-        video { 
-            width: 50%; 
-            margin-top: 20px; 
-            opacity: 0.5; /* Visualização pequena pra saber que está filmando */
-            border-radius: 10px;
+        button:active { transform: scale(0.95); background-color: #1e7e34; }
+        /* Preview pequeno */
+        #local-video { 
+            width: 40%; margin-top: 30px; border-radius: 10px; 
+            border: 2px solid #555; opacity: 0.6;
         }
     </style>
 </head>
 <body>
 
-    <h3>Conectar ao PC</h3>
-    <input type="text" id="pc-id" placeholder="Digite o ID que aparece no PC">
-    <button onclick="conectar()">📷 Iniciar Transmissão</button>
+    <h2>Conectar à Central</h2>
+    <p style="color:#aaa">Insira o código que aparece no PC (ex: pc-1234)</p>
+    
+    <input type="text" id="pc-id" placeholder="pc-XXXX">
+    <button id="btnConnect" onclick="conectar()">📡 INICIAR TRANSMISSÃO</button>
     
     <video id="local-video" autoplay playsinline muted></video>
 
     <script>
+        // O celular gera um ID aleatório para si mesmo
         const peer = new Peer(); 
 
         async function conectar() {
-            const pcId = document.getElementById('pc-id').value;
-            if (!pcId) return alert("Digite o ID do computador!");
+            const pcIdInput = document.getElementById('pc-id');
+            const btn = document.getElementById('btnConnect');
+            let pcId = pcIdInput.value.trim();
+
+            if (!pcId) return alert("Digite o código do computador!");
+            
+            // Garante que o ID começa com 'pc-' se o usuário esqueceu
+            if (!pcId.startsWith('pc-')) {
+                pcId = 'pc-' + pcId;
+            }
+
+            btn.innerText = "Conectando...";
+            btn.disabled = true;
 
             try {
-                // 1. Pega a câmera do celular
                 const stream = await navigator.mediaDevices.getUserMedia({ 
-                    video: { facingMode: "environment" }, // Câmera traseira
-                    audio: true // Se quiser áudio também
+                    video: { facingMode: "environment" }, 
+                    audio: true
                 });
 
-                // Mostra um preview no celular
                 document.getElementById('local-video').srcObject = stream;
 
-                // 2. Liga para o computador enviando o vídeo (stream)
+                // Liga para o PC usando o ID curto
                 const call = peer.call(pcId, stream);
                 
-                alert("Conectando ao PC...");
+                btn.innerText = "✅ Transmitindo";
+                btn.style.backgroundColor = "#1e7e34";
+                pcIdInput.disabled = true;
 
             } catch (err) {
-                alert("Erro ao acessar câmera: " + err);
+                alert("Erro: " + err.message + ". Verifique se é HTTPS e se deu permissão.");
+                btn.innerText = "Tentar Novamente";
+                btn.disabled = false;
             }
         }
     </script>
